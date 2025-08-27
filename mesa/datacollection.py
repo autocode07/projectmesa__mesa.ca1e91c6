@@ -156,9 +156,9 @@ class DataCollector(object):
             if column in row:
                 self.tables[table_name][column].append(row[column])
             elif ignore_missing:
-                self.tables[table_name][column].append(None)
-            else:
                 raise Exception("Could not insert row with missing column")
+            else:
+                self.tables[table_name][column].append(None)
 
     def get_model_vars_dataframe(self):
         '''
