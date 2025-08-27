@@ -251,8 +251,6 @@ class Grid(object):
         Helper method to append the contents of a cell to the given list.
         Override for other grid types.
         '''
-        if self.grid[y][x] is not None:
-            target_list.append(self.grid[y][x])
 
     def is_cell_empty(self, coords):
         x, y = coords
