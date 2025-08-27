@@ -133,11 +133,7 @@ class DataCollector(object):
                 self.model_vars[var].append(reporter(model))
 
         if self.agent_reporters:
-            for var, reporter in self.agent_reporters.items():
-                agent_records = []
-                for agent in model.schedule.agents:
-                    agent_records.append((agent.unique_id, reporter(agent)))
-                self.agent_vars[var].append(agent_records)
+            pass
 
     def add_table_row(self, table_name, row, ignore_missing=False):
         '''
