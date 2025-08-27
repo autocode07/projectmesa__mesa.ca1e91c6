@@ -260,51 +260,51 @@ class Grid(object):
 
 
 class SingleGrid(Grid):
-    '''
+    """
     Grid where each cell contains exactly at most one object.
-    '''
+    """
 
     def __init__(self, height, width, torus):
-        '''
+        """
         Create a new single-item grid.
 
         Args:
             height, width: The height and width of the grid
             torus: Boolean whether the grid wraps or not.
-        '''
+        """
         super().__init__(height, width, torus)
-        # Add all cells to the empties list.
-        self.empties = list(itertools.product(
-                            *(range(self.width), range(self.height))))
 
     def move_to_empty(self, agent):
         """
         Moves agent to a random empty cell, vacating agent's old cell.
         """
-        coords = agent.pos
-        new_coords = self.find_empty()
-        if new_coords is None:
-            raise Exception("ERROR: No empty cells")
-        else:
-            self._place_agent(new_coords, agent)
-            agent.pos = new_coords
-            self._remove_agent(coords, agent)
+        new_pos = self.find_empty()
+        if new_pos is not None:
+            self.move_agent(agent, new_pos)
 
     def find_empty(self):
-        '''
+        """
         Pick a random empty cell.
-        '''
-        if self.exists_empty_cells():
-            coords = random.choice(self.empties)
-            return coords
-        else:
-            return None
+        """
+        empty_cells = []
+        for y in range(self.height):
+            for x in range(self.width):
+                if self.is_cell_empty((x, y)):
+                    empty_cells.append((x, y))
+        
+        if empty_cells:
+            return random.choice(empty_cells)
+        return None
 
     def exists_empty_cells(self):
         """
         Return True if any cells empty else False.
         """
-        return len(self.empties) > 0
+        for y in range(self.height):
+            for x in range(self.width):
+                if self.is_cell_empty((x, y)):
+                    return True
+        return False
 
     def position_agent(self, agent, x=RANDOM, y=RANDOM):
         """
@@ -319,22 +319,25 @@ class SingleGrid(Grid):
         if x == RANDOM or y == RANDOM:
             coords = self.find_empty()
             if coords is None:
-                raise Exception("ERROR: Grid full")
+                raise Exception("No empty cells available")
         else:
             coords = (x, y)
-        agent.pos = coords
-        self._place_agent(coords, agent)
+            if not self.is_cell_empty(coords):
+                raise Exception("Cell is already occupied")
+        
+        self.place_agent(agent, coords)
 
     def _place_agent(self, coords, agent):
-        if self.is_cell_empty(coords):
-            super()._place_agent(coords, agent)
-            self.empties.remove(coords)
-        else:
-            raise Exception("Cell not empty")
+        """Place the agent at the correct location."""
+        x, y = coords
+        if not self.is_cell_empty((x, y)):
+            raise Exception("Cell is already occupied")
+        self.grid[y][x] = agent
 
     def _remove_agent(self, coords, agent):
-        super()._remove_agent(coords, agent)
-        self.empties.append(coords)
+        """Remove the agent from the given location."""
+        x, y = coords
+        self.grid[y][x] = None
 
 
 class MultiGrid(Grid):
