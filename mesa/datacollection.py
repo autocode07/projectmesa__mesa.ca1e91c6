@@ -169,22 +169,41 @@ class DataCollector(object):
         return pd.DataFrame(self.model_vars)
 
     def get_agent_vars_dataframe(self):
-        '''
+        """
         Create a pandas DataFrame from the agent variables.
         The DataFrame has one column for each variable, with two additional
         columns for tick and agent_id.
-        '''
-
-        data = defaultdict(dict)
-        for var, records in self.agent_vars.items():
-            for step, entries in enumerate(records):
-                for entry in entries:
-                    agent_id = entry[0]
-                    val = entry[1]
-                    data[(step, agent_id)][var] = val
-        df = pd.DataFrame.from_dict(data, orient="index")
-        df.index.names = ["Step", "AgentID"]
-        return df
+        """
+        all_records = []
+    
+        # Iterate through each variable
+        for var_name, var_data in self.agent_vars.items():
+            # Iterate through each tick (step)
+            for tick, agent_records in enumerate(var_data):
+                # Iterate through each agent record at this tick
+                for agent_id, value in agent_records:
+                    # Find if we already have a record for this tick and agent
+                    existing_record = None
+                    for record in all_records:
+                        if record['tick'] == tick and record['agent_id'] == agent_id:
+                            existing_record = record
+                            break
+                
+                    if existing_record:
+                        # Add this variable to existing record
+                        existing_record[var_name] = value
+                    else:
+                        # Create new record
+                        new_record = {'tick': tick, 'agent_id': agent_id, var_name: value}
+                        all_records.append(new_record)
+    
+        # Convert to DataFrame
+        if all_records:
+            return pd.DataFrame(all_records)
+        else:
+            # Return empty DataFrame with proper columns if no data
+            columns = ['tick', 'agent_id'] + list(self.agent_vars.keys())
+            return pd.DataFrame(columns=columns)
 
     def get_table_dataframe(self, table_name):
         '''
