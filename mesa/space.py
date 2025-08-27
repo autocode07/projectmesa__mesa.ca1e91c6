@@ -115,8 +115,7 @@ class Grid(object):
         neighbors = self.get_neighbors(x, y, moore=moore)
         return iter(neighbors)
 
-    def get_neighborhood(self, x, y, moore,
-                         include_center=False, radius=1):
+    def get_neighborhood(self, x, y, moore, include_center=False, radius=1):
         """
         Return a list of cells that are in the
         neighborhood of a certain point.
@@ -137,25 +136,35 @@ class Grid(object):
                 Moore, 5 if Von Neumann
                 (8 and 4 if not including the center).
         """
-        coordinates = set()
-        for dy in range(-radius, radius + 1):
-            for dx in range(-radius, radius + 1):
-                if dx == 0 and dy == 0 and not include_center:
+        neighborhood = []
+    
+        # Iterate through all possible offsets within the radius
+        for dx in range(-radius, radius + 1):
+            for dy in range(-radius, radius + 1):
+                # Skip center if not included
+                if not include_center and dx == 0 and dy == 0:
                     continue
-                if not moore:
-                    # Skip diagonals in Von Neumann neighborhood.
-                    if dy != 0 and dx != 0:
+                
+                # For Von Neumann neighborhood, only include cells within Manhattan distance
+                if not moore and abs(dx) + abs(dy) > radius:
+                    continue
+                
+                # Calculate new coordinates
+                new_x = x + dx
+                new_y = y + dy
+            
+                # Handle torus wrapping or check bounds
+                if self.torus:
+                    new_x = self.torus_adj(new_x, self.width)
+                    new_y = self.torus_adj(new_y, self.height)
+                else:
+                    # Skip if out of bounds for non-torus grid
+                    if self.out_of_bounds(new_x, new_y):
                         continue
-
-                px = self.torus_adj(x + dx, self.width)
-                py = self.torus_adj(y + dy, self.height)
-
-                # Skip if new coords out of bounds.
-                if(self.out_of_bounds(px, py)):
-                    continue
-
-                coordinates.add((px, py))
-        return list(coordinates)
+            
+                neighborhood.append((new_x, new_y))
+    
+        return neighborhood
 
     def get_neighbors(self, x, y, moore,
                       include_center=False, radius=1):
