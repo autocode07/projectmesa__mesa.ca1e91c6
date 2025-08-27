@@ -134,7 +134,6 @@ class DataCollector(object):
 
         if self.agent_reporters:
             for var, reporter in self.agent_reporters.items():
-                agent_records = []
                 for agent in model.schedule.agents:
                     agent_records.append((agent.unique_id, reporter(agent)))
                 self.agent_vars[var].append(agent_records)
