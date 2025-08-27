@@ -277,19 +277,6 @@ class SingleGrid(Grid):
         self.empties = list(itertools.product(
                             *(range(self.width), range(self.height))))
 
-    def move_to_empty(self, agent):
-        """
-        Moves agent to a random empty cell, vacating agent's old cell.
-        """
-        coords = agent.pos
-        new_coords = self.find_empty()
-        if new_coords is None:
-            raise Exception("ERROR: No empty cells")
-        else:
-            self._place_agent(new_coords, agent)
-            agent.pos = new_coords
-            self._remove_agent(coords, agent)
-
     def find_empty(self):
         '''
         Pick a random empty cell.
