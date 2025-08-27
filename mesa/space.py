@@ -322,7 +322,6 @@ class SingleGrid(Grid):
                 raise Exception("ERROR: Grid full")
         else:
             coords = (x, y)
-        agent.pos = coords
         self._place_agent(coords, agent)
 
     def _place_agent(self, coords, agent):
