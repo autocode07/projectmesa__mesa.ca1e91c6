@@ -317,11 +317,11 @@ class SingleGrid(Grid):
         Ensure this random position is not occupied (in Grid).
         """
         if x == RANDOM or y == RANDOM:
+            coords = (x, y)
+        else:
             coords = self.find_empty()
             if coords is None:
                 raise Exception("ERROR: Grid full")
-        else:
-            coords = (x, y)
         agent.pos = coords
         self._place_agent(coords, agent)
 
