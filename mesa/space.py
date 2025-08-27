@@ -259,7 +259,7 @@ class Grid(object):
         return True if self.grid[y][x] == self.default_val() else False
 
 
-class SingleGrid(Grid):
+class SingleGrid():
     '''
     Grid where each cell contains exactly at most one object.
     '''
