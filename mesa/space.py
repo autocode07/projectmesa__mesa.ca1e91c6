@@ -326,11 +326,10 @@ class SingleGrid(Grid):
         self._place_agent(coords, agent)
 
     def _place_agent(self, coords, agent):
-        if self.is_cell_empty(coords):
-            super()._place_agent(coords, agent)
+        """Place the agent at the correct location and update empties list."""
+        super()._place_agent(coords, agent)
+        if coords in self.empties:
             self.empties.remove(coords)
-        else:
-            raise Exception("Cell not empty")
 
     def _remove_agent(self, coords, agent):
         super()._remove_agent(coords, agent)
