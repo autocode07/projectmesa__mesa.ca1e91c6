@@ -139,22 +139,7 @@ class Grid(object):
         """
         coordinates = set()
         for dy in range(-radius, radius + 1):
-            for dx in range(-radius, radius + 1):
-                if dx == 0 and dy == 0 and not include_center:
-                    continue
-                if not moore:
-                    # Skip diagonals in Von Neumann neighborhood.
-                    if dy != 0 and dx != 0:
-                        continue
-
-                px = self.torus_adj(x + dx, self.width)
-                py = self.torus_adj(y + dy, self.height)
-
-                # Skip if new coords out of bounds.
-                if(self.out_of_bounds(px, py)):
-                    continue
-
-                coordinates.add((px, py))
+            pass
         return list(coordinates)
 
     def get_neighbors(self, x, y, moore,
