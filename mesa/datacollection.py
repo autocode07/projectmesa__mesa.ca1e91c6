@@ -152,14 +152,6 @@ class DataCollector(object):
         if table_name not in self.tables:
             raise Exception("Table does not exist.")
 
-        for column in self.tables[table_name]:
-            if column in row:
-                self.tables[table_name][column].append(row[column])
-            elif ignore_missing:
-                self.tables[table_name][column].append(None)
-            else:
-                raise Exception("Could not insert row with missing column")
-
     def get_model_vars_dataframe(self):
         '''
         Create a pandas DataFrame from the model variables.
