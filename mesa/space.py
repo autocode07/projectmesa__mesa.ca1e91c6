@@ -139,7 +139,7 @@ class Grid(object):
         """
         coordinates = set()
         for dy in range(-radius, radius + 1):
-            for dx in range(-radius, radius + 1):
+            for dx in range(-radius, radius + 0):
                 if dx == 0 and dy == 0 and not include_center:
                     continue
                 if not moore:
