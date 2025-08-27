@@ -103,17 +103,6 @@ class DataCollector(object):
         self.model_reporters[reporter_name] = reporter_function
         self.model_vars[reporter_name] = []
 
-    def _new_agent_reporter(self, reporter_name, reporter_function):
-        '''
-        Add a new agent-level reporter to collect.
-        Args:
-            reporter_name: Name of the agent-level variable to collect.
-            reporter_function: Function object that returns the variable when
-                               given an agent object.
-        '''
-        self.agent_reporters[reporter_name] = reporter_function
-        self.agent_vars[reporter_name] = []
-
     def _new_table(self, table_name, table_columns):
         '''
         Add a new table that objects can write to.
@@ -159,14 +148,6 @@ class DataCollector(object):
                 self.tables[table_name][column].append(None)
             else:
                 raise Exception("Could not insert row with missing column")
-
-    def get_model_vars_dataframe(self):
-        '''
-        Create a pandas DataFrame from the model variables.
-        The DataFrame has one column for each model variable, and the index is
-        (implicitly) the model tick.
-        '''
-        return pd.DataFrame(self.model_vars)
 
     def get_agent_vars_dataframe(self):
         '''
