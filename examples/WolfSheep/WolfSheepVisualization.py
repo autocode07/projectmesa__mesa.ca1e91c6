@@ -15,9 +15,8 @@ class WolfSheepVisualization(TextVisualization):
     '''
 
     def __init__(self, model):
-        self.model = model
-        grid_viz = TextGrid(self.model.grid, self.draw_cell)
-        self.elements = [grid_viz]
+        """TODO: Implement this function"""
+        super().__init__(model)
 
     @staticmethod
     def draw_cell(cell):
