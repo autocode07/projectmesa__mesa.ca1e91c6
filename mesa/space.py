@@ -148,7 +148,6 @@ class Grid(object):
                         continue
 
                 px = self.torus_adj(x + dx, self.width)
-                py = self.torus_adj(y + dy, self.height)
 
                 # Skip if new coords out of bounds.
                 if(self.out_of_bounds(px, py)):
