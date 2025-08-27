@@ -24,7 +24,7 @@ Y = 1
 
 
 class Grid(object):
-    '''
+    """
     Base class for a square grid.
 
     Grid cells are indexed by [y][x], where [0][0] is assumed to be -- top-left
@@ -43,9 +43,9 @@ class Grid(object):
         get_neighborhood: Returns the cells surrounding a given cell.
         get_cell_list_contents: Returns the contents of a list of cells
             ((x,y) tuples)
-    '''
-
+    """
     default_val = lambda s: None
+
 
     class CoordIter:
         """
@@ -54,69 +54,72 @@ class Grid(object):
         """
 
         def __init__(self, grid):
+            """TODO: Implement this function"""
             self.grid = grid
             self.x = 0
             self.y = 0
 
         def __iter__(self):
+            """TODO: Implement this function"""
             return self
 
         def __next__(self):
-            while self.y < self.grid.height:
-                while self.x < self.grid.width:
-                    ret = [self.grid[self.y][self.x],
-                           self.x, self.y]
-                    self.x += 1
-                    return ret
+            """TODO: Implement this function"""
+            if self.y >= self.grid.height:
+                raise StopIteration
+            
+            coord = (self.x, self.y)
+            content = self.grid.grid[self.y][self.x]
+            
+            self.x += 1
+            if self.x >= self.grid.width:
                 self.x = 0
                 self.y += 1
-            else:
-                raise StopIteration()
+            
+            return coord, content
 
     def __init__(self, height, width, torus):
-        '''
+        """
         Create a new grid.
 
         Args:
             height, width: The height and width of the grid
             torus: Boolean whether the grid wraps or not.
-        '''
+        """
+        """TODO: Implement this function"""
         self.height = height
         self.width = width
         self.torus = torus
-
-        self.grid = []
-        self.empties = []
-
-        for y in range(self.height):
-            row = []
-            for x in range(self.width):
-                row.append(self.default_val())
-            self.grid.append(row)
+        self.grid = [[self.default_val() for _ in range(width)] for _ in range(height)]
 
     def __getitem__(self, index):
+        """TODO: Implement this function"""
         return self.grid[index]
 
     def __iter__(self):
-        # create an iterator that chains the
-        #  rows of grid together as if one list:
-        return itertools.chain(*self.grid)
+        """TODO: Implement this function"""
+        for row in self.grid:
+            for cell in row:
+                yield cell
 
     def coord_iter(self):
         """
         An iterator that returns coordinates as well as cell contents.
         """
-        return Grid.CoordIter(self)
+        """TODO: Implement this function"""
+        return self.CoordIter(self)
 
     def neighbor_iter(self, x, y, moore=True, torus=False):
         """
         Iterate over our neighbors.
         """
-        neighbors = self.get_neighbors(x, y, moore=moore)
-        return iter(neighbors)
+        """TODO: Implement this function"""
+        neighborhood = self.get_neighborhood(x, y, moore, include_center=False, radius=1)
+        for coord in neighborhood:
+            if not self.out_of_bounds(coord[0], coord[1]) or torus:
+                yield coord
 
-    def get_neighborhood(self, x, y, moore,
-                         include_center=False, radius=1):
+    def get_neighborhood(self, x, y, moore, include_center=False, radius=1):
         """
         Return a list of cells that are in the
         neighborhood of a certain point.
@@ -137,28 +140,29 @@ class Grid(object):
                 Moore, 5 if Von Neumann
                 (8 and 4 if not including the center).
         """
-        coordinates = set()
+        """TODO: Implement this function"""
+        neighborhood = []
+        
         for dy in range(-radius, radius + 1):
             for dx in range(-radius, radius + 1):
                 if dx == 0 and dy == 0 and not include_center:
                     continue
-                if not moore:
-                    # Skip diagonals in Von Neumann neighborhood.
-                    if dy != 0 and dx != 0:
-                        continue
-
-                px = self.torus_adj(x + dx, self.width)
-                py = self.torus_adj(y + dy, self.height)
-
-                # Skip if new coords out of bounds.
-                if(self.out_of_bounds(px, py)):
+                
+                if not moore and abs(dx) + abs(dy) > radius:
                     continue
+                
+                nx, ny = x + dx, y + dy
+                
+                if self.torus:
+                    nx = self.torus_adj(nx, self.width)
+                    ny = self.torus_adj(ny, self.height)
+                
+                if not self.out_of_bounds(nx, ny):
+                    neighborhood.append((nx, ny))
+        
+        return neighborhood
 
-                coordinates.add((px, py))
-        return list(coordinates)
-
-    def get_neighbors(self, x, y, moore,
-                      include_center=False, radius=1):
+    def get_neighbors(self, x, y, moore, include_center=False, radius=1):
         """
         Return a list of neighbors to a certain point.
 
@@ -178,85 +182,95 @@ class Grid(object):
             at most 9 if Moore, 5 if Von-Neumann
             (8 and 4 if not including the center).
         """
-        neighborhood = self.get_neighborhood(x, y, moore,
-                                             include_center,
-                                             radius)
-        return self.get_cell_list_contents(neighborhood)
+        """TODO: Implement this function"""
+        neighbors = []
+        neighborhood = self.get_neighborhood(x, y, moore, include_center, radius)
+        
+        for coord in neighborhood:
+            self._add_members(neighbors, coord[0], coord[1])
+        
+        return [n for n in neighbors if n is not None]
 
     def torus_adj(self, coord, dim_len):
         """
         Convert coordinate, handling torus looping.
         """
-        if self.torus:
-            coord %= dim_len
-        return coord
+        """TODO: Implement this function"""
+        return coord % dim_len
 
     def out_of_bounds(self, x, y):
         """
         Is point x, y off the grid?
         """
-        return(x < 0 or x >= self.width
-               or y < 0 or y >= self.height)
+        """TODO: Implement this function"""
+        return x < 0 or x >= self.width or y < 0 or y >= self.height
 
     def get_cell_list_contents(self, cell_list):
-        '''
+        """
         Args:
             cell_list: Array-like of (x, y) tuples
 
         Returns:
             A list of the contents of the cells identified in cell_list
-        '''
+        """
+        """TODO: Implement this function"""
         contents = []
         for x, y in cell_list:
             self._add_members(contents, x, y)
         return contents
 
     def move_agent(self, agent, pos):
-        '''
+        """
         Move an agent from its current position to a new position.
 
         Args:
             agent: Agent object to move. Assumed to have its current location
                    stored in a 'pos' tuple.
             pos: Tuple of new position to move the agent to.
-        '''
-
-        self._place_agent(pos, agent)
+        """
+        """TODO: Implement this function"""
         self._remove_agent(agent.pos, agent)
+        self._place_agent(pos, agent)
         agent.pos = pos
 
     def place_agent(self, agent, pos):
-        '''
+        """
         Position an agent on the grid, and set its pos variable.
-        '''
+        """
+        """TODO: Implement this function"""
         self._place_agent(pos, agent)
         agent.pos = pos
 
     def _place_agent(self, coords, agent):
-        '''
+        """
         Place the agent at the correct location.
-        '''
+        """
+        """TODO: Implement this function"""
         x, y = coords
         self.grid[y][x] = agent
 
     def _remove_agent(self, coords, agent):
-        '''
+        """
         Remove the agent from the given location.
-        '''
+        """
+        """TODO: Implement this function"""
         x, y = coords
-        self.grid[y][x] = None
+        self.grid[y][x] = self.default_val()
 
     def _add_members(self, target_list, x, y):
-        '''
+        """
         Helper method to append the contents of a cell to the given list.
         Override for other grid types.
-        '''
-        if self.grid[y][x] is not None:
-            target_list.append(self.grid[y][x])
+        """
+        """TODO: Implement this function"""
+        cell_content = self.grid[y][x]
+        if cell_content is not None:
+            target_list.append(cell_content)
 
     def is_cell_empty(self, coords):
+        """TODO: Implement this function"""
         x, y = coords
-        return True if self.grid[y][x] == self.default_val() else False
+        return self.grid[y][x] is None
 
 
 class SingleGrid(Grid):
