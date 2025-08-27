@@ -179,7 +179,6 @@ class DataCollector(object):
         for var, records in self.agent_vars.items():
             for step, entries in enumerate(records):
                 for entry in entries:
-                    agent_id = entry[0]
                     val = entry[1]
                     data[(step, agent_id)][var] = val
         df = pd.DataFrame.from_dict(data, orient="index")
